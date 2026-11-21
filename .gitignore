@@ -1,0 +1,23 @@
+# Local settings, credentials, and data
+windows_media_worker/config.json
+windows_media_worker/secrets.json
+windows_media_worker/*.db
+windows_media_worker/*.sqlite*
+windows_media_worker/*.log
+windows_media_worker/jobs/
+
+# Python environments, caches, and generated builds
+**/.venv/
+**/.venv-build/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/build/
+**/dist/
+**/*.spec
+
+# Android/IDE local state
+**/.gradle/
+**/.idea/
+**/local.properties
+**/*.iml

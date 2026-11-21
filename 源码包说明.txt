@@ -1,0 +1,22 @@
+LightLink Media Worker 源码包
+
+目录：
+- windows_media_worker：Windows 工作节点的 Python 源码、依赖、构建脚本及测试
+- android_selector：配套 Android 选片器源码和当前 release APK
+
+在 Windows 上修改并重新构建：
+1. 安装 64 位 Python 3.11 或更新版本、Microsoft Edge、Git（可选）。
+2. 解压本包，进入 windows_media_worker 目录。
+3. 在 PowerShell 执行：Set-ExecutionPolicy -Scope Process Bypass
+4. 执行：.\build.ps1
+5. 构建完成后，安装包位于 windows_media_worker\dist\LightLinkMediaWorker-Windows.zip。
+
+build.ps1 会自动创建 .venv、安装 requirements.txt 和 PyInstaller，然后构建
+Windows 目录版程序并压缩。首次构建需要联网下载依赖。配套 Android 项目已附带
+现有 release APK，普通的 Windows 修改和构建无需 Android Studio；只有修改 Android
+选片器时才需要 Android Studio/Android SDK 后重新构建 APK。
+
+首次源码运行可参考 windows_media_worker\README.md，并复制 config.example.json
+为 config.json 后填写本机配置。config.json、Cookie、账号令牌和个人数据未放入源码包。
+
+打包日期：2026-11-20
