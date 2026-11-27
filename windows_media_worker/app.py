@@ -1790,6 +1790,7 @@ class MediaWorkerApp(tk.Tk):
             "quick": "快速遮盖（无需AI）",
             "ai_auto": "AI无痕（自动识别）",
             "ai_manual": "AI无痕（手工框选）",
+            "translate_track": "OCR翻译+跟踪模糊",
         }
         cleanup_engine_choices = {"sttn": "VSR + STTN（时序修复，推荐）"}
         cleanup_quality_choices = {"fast": "快速", "standard": "标准", "high": "高质量"}
@@ -4250,6 +4251,7 @@ class MediaWorkerApp(tk.Tk):
             "quick": "快速遮盖（无需AI）",
             "ai_auto": "AI无痕（自动识别）",
             "ai_manual": "AI无痕（手工框选）",
+            "translate_track": "OCR翻译+跟踪模糊",
         }
         engine_choices = {"sttn": "VSR + STTN（时序修复，推荐）"}
         quality_choices = {"fast": "快速", "standard": "标准", "high": "高质量"}

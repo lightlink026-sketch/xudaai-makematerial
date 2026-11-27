@@ -400,7 +400,23 @@ class Worker:
         if source.resolve() == output.resolve():
             raise ValueError("字幕清理输出不能覆盖原始素材")
         mode = task.get("subtitle_cleanup_mode") or "quick"
-        if mode == "quick":
+        if mode == "translate_track":
+            from subtitle_localize import process_video
+            ai = self.config.get("local_ai", {})
+            if not ai.get("ollama_url") or not ai.get("translation_model"):
+                raise RuntimeError("OCR翻译跟踪模式需要配置本机 Ollama 地址和翻译模型（连接与配置 → 本地AI）")
+            language = task.get("subtitle_target_language") or "English"
+            region = self.subtitle_region(task.get("subtitle_region") or self.DEFAULT_SUBTITLE_REGION)
+            self.emit("log", message="正在识别字幕、翻译并跟踪模糊遮罩与译文位置…")
+            process_video(
+                source, output, self.ffmpeg(), self.translate, region=region,
+                target_language=language,
+                sample_interval=float(task.get("subtitle_sample_interval") or 0.35),
+                blur=int(task.get("subtitle_blur_strength") or 17),
+                font_file=ai.get("subtitle_font") or "C:/Windows/Fonts/arial.ttf",
+                preview_seconds=preview_seconds,
+            )
+        elif mode == "quick":
             preset, crf, _blur = self._subtitle_cleanup_quality(
                 task.get("subtitle_cleanup_quality") or "standard"
             )
@@ -440,6 +456,9 @@ class Worker:
             "region": [round(value, 6) for value in Worker.subtitle_region(
                 task.get("subtitle_region")
             )],
+            "target_language": task.get("subtitle_target_language") or "English",
+            "sample_interval": float(task.get("subtitle_sample_interval") or 0.35),
+            "blur_strength": int(task.get("subtitle_blur_strength") or 17),
         }
         return hashlib.sha256(
             json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -469,6 +488,8 @@ class Worker:
                 "subtitle_cleanup_mode", "subtitle_cleanup_engine",
                 "subtitle_cleanup_quality",
                 "subtitle_quick_method", "subtitle_region",
+                "subtitle_target_language", "subtitle_sample_interval",
+                "subtitle_blur_strength",
             ):
                 if item.get(field) not in (None, ""):
                     cleanup_task[field] = item[field]

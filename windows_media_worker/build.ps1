@@ -15,6 +15,8 @@ if ($LASTEXITCODE -ne 0) {
     --name LightLinkMediaWorker `
     --collect-all imageio_ffmpeg `
     --collect-all playwright `
+    --collect-all rapidocr_onnxruntime `
+    --collect-all cv2 `
     --paths "vendor\douyin" `
     --collect-submodules auth `
     --collect-submodules config `
