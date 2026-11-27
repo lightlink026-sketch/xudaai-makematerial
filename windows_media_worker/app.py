@@ -1969,6 +1969,11 @@ class MediaWorkerApp(tk.Tk):
             text="仅作用于逐条设置为“按项目默认”的素材；逐条设置“需要/无需清理”时，以逐条设置为准。",
             foreground="#555",
         ).grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 9))
+        ttk.Label(
+            cleanup_box,
+            text="OCR翻译模式：本机识别画面字幕，使用配置的 Ollama 翻译为英文，再跟踪同一字幕框以同步模糊和译文。",
+            foreground="#555",
+        ).grid(row=0, column=0, columnspan=5, sticky="w", pady=(20, 9))
         ttk.Checkbutton(
             cleanup_box, text="项目默认：清理所有未单独设置的素材", variable=values["remove_hard_subtitles"],
         ).grid(row=1, column=0, sticky="w", padx=(0, 14), pady=5)

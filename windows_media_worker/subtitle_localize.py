@@ -59,7 +59,11 @@ def process_video(source, output, ffmpeg, translate, region=(0, 0, 1, 1),
                 xs, ys = [p[0] for p in poly], [p[1] for p in poly]
                 box = [max(0,int(min(xs)+x0)), max(0,int(min(ys)+y0)),
                        min(width,int(max(xs)+x0)), min(height,int(max(ys)+y0))]
-                candidates = [( _iou(t["box"], box), key, t) for key,t in last.items()]
+                candidates = []
+                for t in tracks:
+                    if t["text"] != text or frame_no-t["samples"][-1][0] > max(step*5, round(fps*2)):
+                        continue
+                    candidates.append((_iou(t["samples"][-1][1], box), t["id"], t))
                 overlap, key, track = max(candidates, default=(0,None,None))
                 if track is None or overlap < 0.12 or track["text"] != text:
                     key = len(tracks)
@@ -90,9 +94,14 @@ def process_video(source, output, ffmpeg, translate, region=(0, 0, 1, 1),
         canvas=Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)); draw=ImageDraw.Draw(canvas)
         for track in tracks:
             samples=track["samples"]
-            nearest=min(samples,key=lambda row:abs(row[0]-fi))
-            if abs(nearest[0]-fi)>max(step*3,round(fps*1.5)): continue
-            box=nearest[1]; x1,y1,x2,y2=box
+            before=max((row for row in samples if row[0]<=fi),key=lambda row:row[0],default=samples[0])
+            after=min((row for row in samples if row[0]>=fi),key=lambda row:row[0],default=samples[-1])
+            if min(abs(before[0]-fi),abs(after[0]-fi))>max(step*5,round(fps*2)): continue
+            if after[0] == before[0]: box=before[1]
+            else:
+                ratio=(fi-before[0])/(after[0]-before[0])
+                box=[round(a+(b-a)*ratio) for a,b in zip(before[1],after[1])]
+            x1,y1,x2,y2=box
             pad=max(3,int((y2-y1)*0.13)); xa,ya=max(0,x1-pad),max(0,y1-pad); xb,yb=min(width,x2+pad),min(height,y2+pad)
             crop=frame[ya:yb,xa:xb]
             if crop.size:
