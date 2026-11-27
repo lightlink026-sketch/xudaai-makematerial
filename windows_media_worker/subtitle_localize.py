@@ -21,6 +21,7 @@ def process_video(source, output, ffmpeg, translate, region=(0, 0, 1, 1),
                   target_language="English", sample_interval=0.35, blur=17,
                   font_file="C:/Windows/Fonts/arial.ttf", preview_seconds=None):
     source, output = Path(source), Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
     cap = cv2.VideoCapture(str(source))
     if not cap.isOpened():
         raise RuntimeError("无法打开视频进行字幕识别")
@@ -85,6 +86,9 @@ def process_video(source, output, ffmpeg, translate, region=(0, 0, 1, 1),
     tmp = output.with_name(output.stem+"-video-only.mp4")
     cap = cv2.VideoCapture(str(source))
     writer = cv2.VideoWriter(str(tmp),cv2.VideoWriter_fourcc(*"mp4v"),fps,(width,height))
+    if not writer.isOpened():
+        cap.release()
+        raise RuntimeError("无法初始化字幕合成器，请检查视频编码组件和输出目录权限")
     font_path = Path(font_file)
     font = ImageFont.truetype(str(font_path),max(18,int(height*0.027))) if font_path.is_file() else ImageFont.load_default()
     final_frame=int(duration*fps)

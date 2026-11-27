@@ -6,7 +6,7 @@ $Python = ".venv\Scripts\python.exe"
 if (-not (Test-Path $Python)) {
     py -m venv .venv
 }
-& $Python -c "import PyInstaller, requests, PIL, imageio_ffmpeg, playwright"
+& $Python -c "import PyInstaller, requests, PIL, imageio_ffmpeg, playwright, cv2, rapidocr_onnxruntime"
 if ($LASTEXITCODE -ne 0) {
     & $Python -m pip install --timeout 600 --retries 3 -r requirements.txt pyinstaller
     if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed with exit code $LASTEXITCODE" }
